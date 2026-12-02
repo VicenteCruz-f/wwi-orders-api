@@ -20,6 +20,11 @@ namespace Domain
         public decimal TypicalWeightPerUnit { get; private set; }
         public decimal TaxRate { get; private set; }
         public decimal UnitPrice { get; private set; }
+        public int QuantityOnHand { get; private set; }
+        public string BinLocation { get; private set; }
+        public int ReorderLevel { get; private set; }
+        public int TargetStockLevel { get; private set; }
+
 
         private List<int> _stockGroupsIds;
 
@@ -27,7 +32,7 @@ namespace Domain
 
         public ProductEntity(string name, int? colorId, int supplierId, int quantityPerOuter, decimal? recommendedRetailPrice,
             bool isChillerStock, int unitPackageId, int outerPackageId, int leadTimeDays, decimal typicalWeightPerUnit, decimal taxRate,
-            decimal unitPrice, IEnumerable<int> stockGroupsIds)
+            decimal unitPrice, IEnumerable<int> stockGroupsIds, string binLocation, int reorderLevel, int targetStockLevel)
         {
             ValidatePrices(unitPrice, recommendedRetailPrice);
             ValidateName(name);
@@ -37,7 +42,8 @@ namespace Domain
             ValidateWeight(typicalWeightPerUnit);
             ValidateIDS(supplierId, unitPackageId, outerPackageId, colorId);
             ValidateStockGroups(stockGroupsIds);
-
+            ValidateBinLocation(binLocation);
+            ValidateReorderAndTargetStockLevel(reorderLevel, targetStockLevel);
 
             _stockGroupsIds = new List<int>(stockGroupsIds);
             UnitPrice = unitPrice;
@@ -52,7 +58,11 @@ namespace Domain
             LeadTimeDays = leadTimeDays;
             TypicalWeightPerUnit = typicalWeightPerUnit;
             TaxRate = taxRate;
-            
+            //p11
+            QuantityOnHand = 0;
+            BinLocation = binLocation;
+            ReorderLevel = reorderLevel;
+            TargetStockLevel = targetStockLevel;
         }
 
         //p1 , p2 
@@ -163,6 +173,37 @@ namespace Domain
                 throw new ArgumentException("la lista de grupos de stock no puede contener ids duplicados");
             }
             
+        }
+
+        //p11
+        private void ValidateBinLocation(string binLocation)
+        {
+
+            if (string.IsNullOrWhiteSpace(binLocation))
+            {
+                throw new ArgumentException("la ubicación en bodega es obligatoria");
+            }
+            if (binLocation.Length > 20)
+            {
+                throw new ArgumentException("la ubicación en bodega no puede exceder los 20 caracteres");
+            }
+        }
+
+        //p12
+        private void ValidateReorderAndTargetStockLevel(int reorderLevel, int targetStockLevel)
+        {
+            if (reorderLevel < 0)
+            {
+                throw new ArgumentException("el nivel de reorden no puede ser negativo");
+            }
+            if (targetStockLevel < 0)
+            {
+                throw new ArgumentException("el nivel de stock objetivo no puede ser negativo");
+            }
+            if (reorderLevel > targetStockLevel)
+            {
+                throw new ArgumentException("el nivel de reorden no puede ser mayor que el nivel de stock objetivo");
+            }
         }
 
     }
