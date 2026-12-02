@@ -1,8 +1,8 @@
-# ImportersAPI
+# wwi-orders-api
 
 API REST en .NET para la gestión de pedidos mayoristas, construida sobre la base de datos de ejemplo **WideWorldImporters** de Microsoft.
 
-> **Estado:** en desarrollo. Este README se irá actualizando a medida que avance el proyecto.
+> **Estado:** en desarrollo. Actualmente se está construyendo la capa de dominio.
 
 ## Sobre el proyecto
 
@@ -14,6 +14,22 @@ WideWorldImporters es una distribuidora mayorista ficticia que vende artículos 
 El foco está en las **reglas de negocio**: precios con ofertas vigentes, límite de crédito de los clientes, validación de stock y estados del pedido.
 
 Es un proyecto personal de portafolio para aplicar lo que estoy aprendiendo de C# y .NET. El backend está escrito a mano; la IA solo se usará como apoyo en el diseño del frontend.
+
+## Avance
+
+- [x] Análisis de la base de datos: 18 tablas para la versión 1
+- [x] Entidad `Product` con sus reglas de negocio: precios, nombre, impuesto, empaques, proveedor y grupos
+- [ ] Stock del producto
+- [ ] Entidades `Customer` y `Order`
+- [ ] Casos de uso, acceso a datos y endpoints
+
+## Reglas de negocio
+
+Las reglas viven en las entidades del dominio. Cada entidad valida sus datos en el constructor y en métodos con intención (por ejemplo, cambiar los precios), y sus propiedades solo se pueden modificar desde adentro. Así, una entidad nunca puede existir en un estado inválido.
+
+Las reglas que necesitan consultar la base de datos, como que el nombre de un producto sea único, van en los casos de uso de la capa Application.
+
+Cada regla tiene un código (por ejemplo, `P1` para "el precio unitario debe ser mayor que cero"), que se usa en los commits para relacionar cada cambio con la regla que implementa.
 
 ## Tecnologías
 
